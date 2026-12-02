@@ -6,17 +6,19 @@ async function get(qs) {
   return { status: res.status, body: await res.json() };
 }
 
-// Non-null values must be in order, and every null must come after every non-null value
+// Non-null values must be in order, and every missing value must come after every real value
 function orderProblem(rows, field, dir) {
   let prev = null;
-  let seenNull = false;
+  let seenMissing = false;
   for (const row of rows) {
     const v = row[field];
-    if (v === null || v === undefined) {
-      seenNull = true;
+    // For square footage, 0 means "no data", so it counts as missing (sorted last)
+    const missing = v === null || v === undefined || (field === "LM_Int2_3" && v === 0);
+    if (missing) {
+      seenMissing = true;
       continue;
     }
-    if (seenNull) return `${field}: a value appears after a null`;
+    if (seenMissing) return `${field}: a real value appears after a missing one`;
     if (prev !== null && (dir === "asc" ? v < prev : v > prev)) {
       return `${field}: ${prev} then ${v} is out of order for ${dir}`;
     }
