@@ -65,3 +65,15 @@
   font-size: 18px;
   color: var(--color-text);
 }
+
+.listings-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  margin: 4px 0 20px;
+}
+.listings-toolbar .listings-count {
+  margin: 0;
+}
