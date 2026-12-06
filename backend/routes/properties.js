@@ -63,16 +63,17 @@ function parseSort(query) {
   return { column, direction };
 }
 
+// Columns with no NULLs in the data can sort straight off an index (no filesort)
+const NEVER_NULL = new Set([COL.price, COL.listed]);
+
 // Columns where 0 means "no data" (112 listings have 0 sqft), so they sort with the NULLs
 const ZERO_IS_MISSING = new Set([COL.sqft]);
 
-// Column and direction can't be passed as ? placeholders (placeholders only bind values,
-// so ORDER BY ? would sort by a constant and silently do nothing). Both come from
-// the whitelist/literals above, never straight from the request.
 function buildOrderBy({ column, direction }) {
   if (!column) return "id ASC";
+  // Same direction for id, so MySQL can read the index forward or backward with no sort
+  if (NEVER_NULL.has(column)) return `${column} ${direction}, id ${direction}`;
   const key = ZERO_IS_MISSING.has(column) ? `NULLIF(${column}, 0)` : column;
-  // "IS NULL" puts missing values last in both directions; id makes ties deterministic
   return `${key} IS NULL, ${key} ${direction}, id ASC`;
 }
 
