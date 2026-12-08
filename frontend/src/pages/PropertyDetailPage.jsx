@@ -60,32 +60,31 @@ function buildDetails(p) {
 
 export default function PropertyDetailPage() {
   const { id } = useParams();
-  const [property, setProperty] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  
+  // Latest response tagged with the listing id it answers
+  const [result, setResult] = useState({ id: null, property: null, error: null });
 
   useEffect(() => {
     window.scrollTo(0, 0); // arriving from a scrolled listings page
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-    setProperty(null);
 
     fetchPropertyDetail(id)
-      .then((result) => {
-        if (!cancelled) setProperty(result);
+      .then((property) => {
+        if (!cancelled) setResult({ id, property, error: null });
       })
       .catch((err) => {
-        if (!cancelled) setError(err.message);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setResult({ id, property: null, error: err.message });
       });
 
     return () => {
       cancelled = true;
     };
   }, [id]);
+
+  // Loading = the stored response is for a different listing than the one in the URL
+  const loading = result.id !== id;
+  const property = loading ? null : result.property;
+  const error = loading ? null : result.error;
 
   const address = property?.L_Address || "Address unavailable";
   const cityLine = property
@@ -159,7 +158,7 @@ export default function PropertyDetailPage() {
               <aside className="detail-side">
                 <section>
                   <h2>Open houses</h2>
-                  <OpenHouses listingId={property.L_ListingID} />
+                  <OpenHouses key={property.L_ListingID} listingId={property.L_ListingID} />
                 </section>
                 <PropertyMap
                   lat={property.LMD_MP_Latitude}

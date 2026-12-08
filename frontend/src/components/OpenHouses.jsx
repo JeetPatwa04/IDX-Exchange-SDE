@@ -9,8 +9,6 @@ export default function OpenHouses({ listingId }) {
 
   useEffect(() => {
     let cancelled = false;
-    setRows(null);
-    setError(null);
 
     fetchOpenHouses(listingId)
       .then((result) => {
