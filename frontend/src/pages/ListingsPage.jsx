@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { fetchProperties } from "../api/client";
 import PropertyCard from "../components/PropertyCard";
 import PropertyFilters from "../components/PropertyFilters";
@@ -13,38 +13,41 @@ export default function ListingsPage() {
   const [sort, setSort] = useState(DEFAULT_SORT);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(20);
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  // The latest response, tagged with the request it answers
+  const [result, setResult] = useState({ params: null, data: null, error: null });
 
-  useEffect(() => {
-    let cancelled = false; // ignore responses for requests that were replaced
-    setLoading(true);
-    setError(null);
-
-    fetchProperties({
+  // Everything the request depends on, as one object (a new object means a new request)
+  const params = useMemo(
+    () => ({
       ...appliedFilters,
       ...parseSortValue(sort),
       limit: itemsPerPage,
       offset: (currentPage - 1) * itemsPerPage,
-    })
-      .then((result) => {
-        if (!cancelled) setData(result);
+    }),
+    [appliedFilters, sort, currentPage, itemsPerPage]
+  );
+
+  useEffect(() => {
+    let cancelled = false; // ignore responses for requests that were replaced
+
+    fetchProperties(params)
+      .then((data) => {
+        if (!cancelled) setResult({ params, data, error: null });
       })
       .catch((err) => {
-        if (!cancelled) {
-          setError(err.message);
-          setData(null);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setResult({ params, data: null, error: err.message });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [appliedFilters, sort, currentPage, itemsPerPage]);
+  }, [params]);
+
+  // Loading = the stored response is not for the current request yet.
+  // This also hides stale results while a new request is in flight.
+  const loading = result.params !== params;
+  const data = loading ? null : result.data;
+  const error = loading ? null : result.error;
 
   // New filters go back to page 1 AND reset the sort (all updates batch into one fetch)
   const handleSearch = (filters) => {
