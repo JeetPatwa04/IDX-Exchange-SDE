@@ -1,27 +1,10 @@
-import { useEffect, useState } from "react";
-import { fetchOpenHouses } from "../api/client";
+import PropTypes from "prop-types";
+import useOpenHouses from "../hooks/useOpenHouses";
 import { formatDate, formatTime, getRemarks } from "../utils/openHouse";
 import "./OpenHouses.css";
 
 export default function OpenHouses({ listingId }) {
-  const [rows, setRows] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    fetchOpenHouses(listingId)
-      .then((result) => {
-        if (!cancelled) setRows(result);
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err.message);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [listingId]);
+  const { rows, loading, error } = useOpenHouses(listingId);
 
   if (error) {
     return (
@@ -30,7 +13,7 @@ export default function OpenHouses({ listingId }) {
       </p>
     );
   }
-  if (rows === null) return <p className="open-houses__message">Loading open houses…</p>;
+  if (loading) return <p className="open-houses__message">Loading open houses…</p>;
   if (rows.length === 0) return <p className="open-houses__message">No open houses scheduled</p>;
 
   return (
@@ -50,3 +33,5 @@ export default function OpenHouses({ listingId }) {
     </ul>
   );
 }
+
+OpenHouses.propTypes = { listingId: PropTypes.string.isRequired };
