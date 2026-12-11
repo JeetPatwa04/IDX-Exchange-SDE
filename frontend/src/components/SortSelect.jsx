@@ -1,5 +1,8 @@
 import { SORT_OPTIONS } from "../utils/sortOptions";
 import "./SortSelect.css";
+import PropTypes from "prop-types";
+
+SortSelect.propTypes = { value: PropTypes.string.isRequired, onChange: PropTypes.func.isRequired };
 
 export default function SortSelect({ value, onChange }) {
   return (
