@@ -1,5 +1,13 @@
 import "./PropertyMap.css";
 
+import PropTypes from "prop-types";
+
+PropertyMap.propTypes = {
+  lat: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  lng: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  title: PropTypes.string,
+};
+
 // Converts "34.099106000000000" -> 34.099106. Treats null, "" and junk as missing
 // (Number(null) is 0, so null must be checked first).
 function toCoord(value) {

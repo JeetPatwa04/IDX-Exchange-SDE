@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import PropertyImageCarousel from "./PropertyImageCarousel";
 import "./PropertyCard.css";
+import PropTypes from "prop-types";
 
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -50,3 +51,17 @@ export default function PropertyCard({ property }) {
     </article>
   );
 }
+
+PropertyCard.propTypes = {
+  property: PropTypes.shape({
+    L_ListingID: PropTypes.string,
+    L_Photos: PropTypes.string,
+    L_SystemPrice: PropTypes.number,
+    L_Address: PropTypes.string,
+    L_City: PropTypes.string,
+    L_State: PropTypes.string,
+    L_Keyword2: PropTypes.number, // beds
+    LM_Dec_3: PropTypes.oneOfType([PropTypes.string, PropTypes.number]), // baths (DECIMAL arrives as a string)
+    LM_Int2_3: PropTypes.number, // sqft
+  }).isRequired,
+};

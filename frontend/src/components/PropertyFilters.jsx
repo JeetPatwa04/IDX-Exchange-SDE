@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { cleanFilters } from "../utils/filters";
 import "./PropertyFilters.css";
+import PropTypes from "prop-types";
+
+PropertyFilters.propTypes = { onSearch: PropTypes.func.isRequired, onClear: PropTypes.func.isRequired };
 
 const EMPTY = { city: "", zipcode: "", minPrice: "", maxPrice: "", beds: "", baths: "" };
 

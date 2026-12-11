@@ -3,6 +3,14 @@ import { getPhotos } from "../utils/photos";
 import Lightbox from "./Lightbox";
 import "./PropertyImageGallery.css";
 
+import PropTypes from "prop-types";
+
+PropertyImageGallery.propTypes = {
+  photos: PropTypes.oneOfType([PropTypes.string, PropTypes.array]),
+  alt: PropTypes.string,
+};
+
+
 export default function PropertyImageGallery({ photos, alt = "Property photo" }) {
   const urls = useMemo(() => getPhotos(photos), [photos]);
   const [index, setIndex] = useState(0);
