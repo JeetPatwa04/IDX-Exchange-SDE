@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import { fetchPropertyDetail } from "../api/client";
+import usePropertyDetail from "../hooks/usePropertyDetail";
 import PropertyImageGallery from "../components/PropertyImageGallery";
 import PropertyMap from "../components/PropertyMap";
 import OpenHouses from "../components/OpenHouses";
@@ -61,31 +61,11 @@ function buildDetails(p) {
 export default function PropertyDetailPage() {
   const { id } = useParams();
   
-  // Latest response tagged with the listing id it answers
-  const [result, setResult] = useState({ id: null, property: null, error: null });
-
-  useEffect(() => {
+    useEffect(() => {
     window.scrollTo(0, 0); // arriving from a scrolled listings page
-    let cancelled = false;
-
-    fetchPropertyDetail(id)
-      .then((property) => {
-        if (!cancelled) setResult({ id, property, error: null });
-      })
-      .catch((err) => {
-        if (!cancelled) setResult({ id, property: null, error: err.message });
-      });
-
-    return () => {
-      cancelled = true;
-    };
   }, [id]);
 
-  // Loading = the stored response is for a different listing than the one in the URL
-  const loading = result.id !== id;
-  const property = loading ? null : result.property;
-  const error = loading ? null : result.error;
-
+  const { property, loading, error } = usePropertyDetail(id);
   const address = property?.L_Address || "Address unavailable";
   const cityLine = property
     ? [[property.L_City, property.L_State].filter(Boolean).join(", "), property.L_Zip]
