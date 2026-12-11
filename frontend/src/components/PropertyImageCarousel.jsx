@@ -2,6 +2,14 @@ import { useMemo, useState } from "react";
 import { getPhotos } from "../utils/photos";
 import "./PropertyImageCarousel.css";
 
+import PropTypes from "prop-types";
+
+PropertyImageCarousel.propTypes = {
+  photos: PropTypes.oneOfType([PropTypes.string, PropTypes.array]),
+  alt: PropTypes.string,
+};
+
+
 export default function PropertyImageCarousel({ photos, alt = "Property photo" }) {
   const urls = useMemo(() => getPhotos(photos), [photos]);
   const [index, setIndex] = useState(0);

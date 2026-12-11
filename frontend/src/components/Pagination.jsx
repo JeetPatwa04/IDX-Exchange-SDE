@@ -1,5 +1,12 @@
 import { getPageNumbers, ELLIPSIS } from "../utils/pagination";
 import "./Pagination.css";
+import PropTypes from "prop-types";
+
+Pagination.propTypes = {
+  currentPage: PropTypes.number.isRequired,
+  totalPages: PropTypes.number.isRequired,
+  onPageChange: PropTypes.func.isRequired,
+};
 
 export default function Pagination({ currentPage, totalPages, onPageChange }) {
   // Pagination is hidden when there is only one page

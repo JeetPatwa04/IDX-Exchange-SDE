@@ -1,6 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import PropTypes from "prop-types";
+
+Lightbox.propTypes = {
+  photos: PropTypes.arrayOf(PropTypes.string).isRequired,
+  index: PropTypes.number.isRequired,
+  onIndexChange: PropTypes.func.isRequired,
+  onClose: PropTypes.func.isRequired,
+  alt: PropTypes.string.isRequired,
+};
+
+
 export default function Lightbox({ photos, index, onIndexChange, onClose, alt }) {
   const overlayRef = useRef(null);
   const [failed, setFailed] = useState({});
