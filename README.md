@@ -2,8 +2,8 @@
 
 A full-stack real estate search app built on real MLS data. Browse 55,000+ listings, filter and sort them, page through the results, and open a detail page with a photo gallery, a map, and open house schedules.
 
-![Listings page](docs/screenshots/listings.png)
-![Property detail page](docs/screenshots/detail.png)
+![Listings page](docs/listings.png)
+![Property detail page](docs/detail.png)
 
 ## Features
 
