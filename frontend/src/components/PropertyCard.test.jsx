@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { describe, it, expect, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 import PropertyCard from "./PropertyCard";
 
 const property = {
