@@ -20,6 +20,8 @@ export default function ListingsPage() {
       ...appliedFilters,
       ...parseSortValue(sort),
       limit: itemsPerPage,
+      // Pages are 1-based in the UI, but the API wants a row offset:
+      // page 3 at 20 per page starts at row 40.
       offset: (currentPage - 1) * itemsPerPage,
     }),
     [appliedFilters, sort, currentPage, itemsPerPage]
@@ -53,6 +55,9 @@ export default function ListingsPage() {
     window.scrollTo(0, 0);
   };
 
+  // Total pages = rows / page size, rounded UP so a partial last page still counts
+  // (55,212 rows / 20 = 2,760.6 -> 2,761 pages). "Showing X-Y" uses the offset the API
+  // echoes back, so it stays correct on the last page where fewer than 20 rows return.
   const totalPages = data ? Math.ceil(data.total / itemsPerPage) : 0;
   const firstShown = data ? data.offset + 1 : 0;
   const lastShown = data ? data.offset + data.results.length : 0;

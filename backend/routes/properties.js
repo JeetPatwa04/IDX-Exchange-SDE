@@ -110,6 +110,9 @@ router.get("/", async (req, res) => {
     if (city !== undefined) {
       const c = getString(city, "city");
       if (!c) throw new ValidationError("city cannot be empty");
+
+      // LOWER(TRIM()) on both sides: the data has inconsistent casing and stray spaces
+      // ("irvine", "IRVINE "), so a plain = would silently miss rows.
       conditions.push(`LOWER(TRIM(${COL.city})) = LOWER(TRIM(?))`);
       values.push(c);
     }
@@ -133,6 +136,7 @@ router.get("/", async (req, res) => {
       conditions.push(`${COL.price} <= ?`);
       values.push(max);
     }
+    // beds and baths are minimums (>=): a search for 3 beds should also show 4- and 5-bed homes
     if (beds !== undefined) {
       conditions.push(`${COL.beds} >= ?`);
       values.push(parseInteger(beds, "beds"));
@@ -142,16 +146,29 @@ router.get("/", async (req, res) => {
       values.push(parseDecimal(baths, "baths"));
     }
 
+    // ---- Query building ----
+    // Each filter above pushed its SQL fragment into `conditions` and its value into
+    // `values` at the same moment, so the Nth "?" always lines up with the Nth value.
+    // Values reach MySQL only as bound parameters, never concatenated into the SQL, which
+    // is what makes SQL injection through the query string impossible. Column names cannot
+    // be bound as parameters, so they come from the COL constants, never from the request.
     const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+
+    // The sort column and direction are checked against a whitelist first (see parseSort).
     const orderBy = buildOrderBy(parseSort(req.query));
 
+    // The total uses the same WHERE clause, so "Showing X-Y of Z" and the page count
+    // describe the filtered results, not the whole table. It must NOT receive the
+    // pagination values, which is why they are added to a copy below.
     const [[{ total }]] = await pool.query(
       `SELECT COUNT(*) AS total FROM rets_property ${where}`,
       values
     );
+    // LIMIT and OFFSET are bound after the filter values, in the same order as the
+    // placeholders in the SQL text. The spread copies the array so `values` stays unchanged.
     const [results] = await pool.query(
       `SELECT * FROM rets_property ${where} ORDER BY ${orderBy} LIMIT ? OFFSET ?`,
-      [...values, limit, offset] // copy, so `values` stays clean for the count query
+      [...values, limit, offset]
     );
 
     res.json({ total, limit, offset, results });
