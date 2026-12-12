@@ -6,6 +6,8 @@ function range(start, end) {
 
 // Returns an array of page numbers and ELLIPSIS markers, e.g.
 // 24 pages, page 5  =  [1, ELLIPSIS, 4, 5, 6, ELLIPSIS, 24]
+// The control shows at most 7 items (first, last, current, its two neighbours, and up to
+// two ellipses), so its width does not jump around as you click through the pages.
 export function getPageNumbers(currentPage, totalPages) {
   if (totalPages <= 0) return [];
 
