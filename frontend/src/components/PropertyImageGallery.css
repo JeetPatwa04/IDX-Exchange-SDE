@@ -8,7 +8,7 @@
   align-items: center;
   justify-content: center;
   aspect-ratio: 16 / 10;
-  background: #dfe7f7;
+  background: var(--color-surface-soft);
   border-radius: var(--radius);
   color: var(--color-muted);
 }
@@ -22,7 +22,7 @@
   border: none;
   border-radius: var(--radius);
   overflow: hidden;
-  background: #dfe7f7;
+  background: var(--color-surface-soft);
   cursor: zoom-in;
 }
 .gallery__main img {
@@ -45,8 +45,8 @@
   bottom: 12px;
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(30, 42, 74, 0.75);
-  color: #fff;
+  background: var(--color-text);
+  color: var(--color-surface-soft);
   font-size: 12px;
   font-weight: 600;
 }
@@ -65,7 +65,7 @@
   border: 2px solid transparent;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: #dfe7f7;
+  background: var(--color-surface-soft);
   opacity: 0.75;
   cursor: pointer;
   transition: opacity 0.15s ease;
@@ -92,7 +92,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(15, 23, 42, 0.92);
+  background: var(--color-text);
 }
 .lightbox:focus {
   outline: none;
@@ -104,7 +104,7 @@
   user-select: none;
 }
 .lightbox__fallback {
-  color: #fff;
+  color: var(--color-bg);
 }
 .lightbox__btn,
 .lightbox__close {
@@ -113,15 +113,15 @@
   height: 48px;
   border: none;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  background: var(--color-bg);
+  color: var(--color-text);
   font-size: 28px;
   line-height: 1;
   cursor: pointer;
 }
 .lightbox__btn:hover,
 .lightbox__close:hover {
-  background: rgba(255, 255, 255, 0.32);
+  background: var(--color-surface);
 }
 .lightbox__btn {
   top: 50%;
@@ -138,6 +138,6 @@
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  color: #fff;
+  color: var(--color-surface-soft);
   font-size: 14px;
 }
